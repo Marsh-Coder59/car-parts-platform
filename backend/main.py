@@ -1969,7 +1969,7 @@ def list_products(
         sort_col = sort_by if sort_by in allowed_sort else "created_at"
         sort_direction = "ASC" if sort_dir.lower() == "asc" else "DESC"
         query += f" ORDER BY p.{sort_col} {sort_direction}"
-
+   
         offset = (page - 1) * page_size
         query += " LIMIT %s OFFSET %s"; params.extend([page_size, offset])
 
@@ -2225,7 +2225,7 @@ def add_product_image(product_id: int, body: ProductImageCreate, current_user: d
         cur.execute(
             "INSERT INTO product_images (product_id, image_url, alt_text, sort_order, is_primary, created_at) VALUES (%s,%s,%s,%s,%s,NOW()) RETURNING id",
             (product_id, body.image_url, body.alt_text, body.sort_order, body.is_primary),
-        )
+        )   
         new_id = cur.fetchone()[0]
         conn.commit()
         cur.close()
@@ -3194,7 +3194,7 @@ def place_order(body: CheckoutRequest, request: Request, current_user: dict = De
 # ============================================================
 # ORDERS
 # ============================================================
-
+b b 
 # Order state machine
 ORDER_TRANSITIONS = {
     "PENDING":              ["AWAITING_DEPOSIT", "CANCELLED"],
@@ -3315,7 +3315,7 @@ def list_orders(
     except Exception:
         raise HTTPException(status_code=500, detail="Could not fetch orders")
     finally:
-        if conn:
+        if conn:        
             conn.close()
 
 
@@ -3534,7 +3534,7 @@ def update_order_status(
         raise
     except Exception:
         if conn:
-            conn.rollback()
+            conn.rollbac k()
         logger.exception("update_order_status error")
         raise HTTPException(status_code=500, detail="Order status update failed")
     finally:
@@ -3678,7 +3678,7 @@ def submit_deposit_payment(
     conn = None
     try:
         conn = get_db_connection()
-        cur = conn.cursor()
+        cur = conn.cursor() 
         user_id = current_user["user_id"]
 
         cur.execute("SELECT id, order_status, deposit_paid, user_id, deposit_amount FROM orders WHERE id=%s FOR UPDATE", (order_id,))
@@ -4188,7 +4188,7 @@ def list_product_reviews(product_id: int):
         ]
     except Exception:
         raise HTTPException(status_code=500, detail="Could not fetch reviews")
-    finally:
+    finally: 
         if conn:
             conn.close()
 
@@ -4475,7 +4475,7 @@ def mark_notification_read(notif_id: int, current_user: dict = Depends(get_curre
         if conn:
             conn.rollback()
         raise
-    except Exception:
+    except Exception: 
         if conn:
             conn.rollback()
         raise HTTPException(status_code=500, detail="Mark read failed")
@@ -4567,7 +4567,7 @@ def validate_coupon(coupon_code: str, current_user: dict = Depends(require_custo
         row = cur.fetchone()
         cur.close()
         if not row:
-            raise HTTPException(status_code=404, detail="Coupon not found")
+            raise HTT PException(status_code=404, detail="Coupon not found")
         if not row[6]:
             raise HTTPException(status_code=400, detail="Coupon is not active")
         if row[5] and row[5] < datetime.now().date():
@@ -4766,7 +4766,7 @@ def update_settings(body: SettingsUpdate, request: Request, current_user: dict =
 # ============================================================
 # ADMIN DASHBOARD & REPORTS
 # ============================================================
-
+  
 @app.get("/api/admin/dashboard")
 def admin_dashboard(current_user: dict = Depends(require_staff_or_admin)):
     conn = None
@@ -5724,7 +5724,7 @@ def get_customer_detail(customer_id: int, current_user: dict = Depends(require_s
         if not user:
             raise HTTPException(status_code=404, detail="Customer not found")
 
-        # Order summary
+        # Order summary 
         cur.execute(
             """
             SELECT COUNT(*) AS total_orders,
@@ -5837,7 +5837,7 @@ def deactivate_coupon(coupon_id: int, request: Request, current_user: dict = Dep
         if not cur.fetchone():
             raise HTTPException(status_code=404, detail="Coupon not found")
         write_audit_log(cur, current_user["user_id"], "COUPON_DEACTIVATED", "coupons", coupon_id,
-                        ip_address=request.client.host if request.client else None)
+        ip_address=request.client.host if request.client else None)
         conn.commit()
         cur.close()
         return {"message": "Coupon deactivated"}
@@ -5887,7 +5887,7 @@ def update_review(review_id: int, body: ReviewUpdate, current_user: dict = Depen
         if review[1] != user_id:
             raise HTTPException(status_code=403, detail="You can only edit your own reviews")
         if review[2] == "REJECTED":
-            raise HTTPException(status_code=400, detail="Cannot edit a rejected review")
+            raise HTTPException(status_code=400, detail="Cannot edi  t a rejected review")
 
         updates = {k: v for k, v in body.model_dump().items() if v is not None}
         if not updates:
@@ -6039,7 +6039,7 @@ def list_refunds(
         if conn:
             conn.close()
 
-
+    
 @app.post("/api/admin/refunds", status_code=201)
 def create_refund(body: RefundCreate, request: Request, current_user: dict = Depends(require_staff_or_admin)):
     """Create a refund record. Manual bank transfer refunds only."""
@@ -6219,7 +6219,7 @@ def get_products_for_vehicle(
                 for r in rows
             ],
             "page": page, "page_size": page_size
-        }
+        }     
     except HTTPException:
         raise
     except Exception:
@@ -6296,6 +6296,7 @@ def _store_uploaded_image(file: UploadFile, uploaded_by: Optional[int] = None) -
     finally:
         if conn:
             conn.close()
+
 
 
 @app.get("/api/images/{image_id}")
@@ -6780,7 +6781,7 @@ async def rate_limit_middleware(request: Request, call_next):
     if request.url.path in rate_limited_paths:
         client_ip = request.client.host if request.client else "unknown"
         try:
-            _check_rate_limit(client_ip, request.url.path)
+             _check_rate_limit(client_ip, request.url.path)
         except HTTPException as exc:
             from fastapi.responses import JSONResponse
             return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
